@@ -1,7 +1,7 @@
 export class TimeoutError extends Error {
   constructor(label, ms) {
     super(`${label} timed out after ${ms}ms`);
-    this.name = 'TimeoutError';
+    this.name = "TimeoutError";
   }
 }
 
@@ -14,6 +14,14 @@ export class TimeoutError extends Error {
  * @returns {Promise<T>}
  * @template T
  */
-export function withTimeout(promise, ms, label = 'operation') {
-  throw new Error('Not implemented');
+export function withTimeout(promise, ms, label = "operation") {
+  if (ms <= 0 || isNaN(ms) || typeof ms !== "number" || !isFinite(ms)) {
+    throw new TypeError();
+  }
+  let timer;
+
+  return new Promise((resolve, reject) => {
+    timer = setTimeout(() => reject(new TimeoutError(label, ms)), ms);
+    promise.then(resolve, reject);
+  }).finally(() => clearTimeout(timer));
 }

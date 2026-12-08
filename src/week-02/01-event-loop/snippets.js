@@ -6,13 +6,13 @@ const drain = () => new Promise((resolve) => setTimeout(resolve, 20));
 
 export async function checkout() {
   const log = [];
-  log.push('start checkout');
-  setTimeout(() => log.push('send receipt email'), 0);
-  queueMicrotask(() => log.push('update stock'));
+  log.push('start checkout'); // 1
+  setTimeout(() => log.push('send receipt email'), 0); //MacroTask1
+  queueMicrotask(() => log.push('update stock')); //MicroTask1
   Promise.resolve()
-    .then(() => log.push('charge card'))
-    .then(() => log.push('mark order paid'));
-  log.push('return 202');
+    .then(() => log.push('charge card')) //MicroTask2
+    .then(() => log.push('mark order paid')); //MicroTask3
+  log.push('return 202'); //2
   await drain();
   return log;
 }
@@ -22,7 +22,7 @@ export async function webhookTimers() {
   setTimeout(() => {
     log.push('timer A: payment webhook');
     Promise.resolve().then(() => log.push('microtask from A: update invoice'));
-  }, 0);
+  }, 0);  
   setTimeout(() => log.push('timer B: refund webhook'), 0);
   await drain();
   return log;
@@ -31,17 +31,17 @@ export async function webhookTimers() {
 export async function reserveSlotFlow() {
   const log = [];
   function lockSlot() {
-    log.push('lockSlot called');
+    log.push('lockSlot called'); //2
     return Promise.resolve();
   }
   async function reserveSlot() {
-    log.push('reserve: start');
-    await lockSlot();
-    log.push('reserve: locked');
+    log.push('reserve: start'); //1
+    await lockSlot(); 
+    log.push('reserve: locked'); //m1
     return 'ok';
   }
-  reserveSlot().then(() => log.push('reserve: done'));
-  log.push('handler continues');
+  reserveSlot().then(() => log.push('reserve: done')); // m2
+  log.push('handler continues'); //3
   await drain();
   return log;
 }
@@ -49,14 +49,14 @@ export async function reserveSlotFlow() {
 export async function paymentGateway() {
   const log = [];
   new Promise((resolve) => {
-    log.push('executor runs');
+    log.push('executor runs');//1
     setTimeout(() => {
-      log.push('gateway responds');
+      log.push('gateway responds');//M1-3
       resolve();
-    }, 0);
-  }).then(() => log.push('payment confirmed'));
-  setTimeout(() => log.push('retry check'), 0);
-  log.push('waiting');
+    }, 0);//M1
+  }).then(() => log.push('payment confirmed'));//M1-m1-4
+  setTimeout(() => log.push('retry check'), 0); //M2-5
+  log.push('waiting'); //2
   await drain();
   return log;
 }

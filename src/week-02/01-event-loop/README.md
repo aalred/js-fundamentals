@@ -28,6 +28,6 @@ Edge cases: a promise that never settles, a promise that settles after the timeo
 
 ## Definition of done
 
-- [ ] `npm test` passes for this folder.
-- [ ] Every wrong prediction has a comment explaining the reason.
-- [ ] You can explain out loud, in 2 minutes, why `withTimeout` needs to clear its timer and what would happen in a server if it did not.
+- [ x ] `npm test` passes for this folder.
+- [ x ] Every wrong prediction has a comment explaining the reason.
+- [ x ] You can explain out loud, in 2 minutes, why `withTimeout` needs to clear its timer and what would happen in a server if it did not.
