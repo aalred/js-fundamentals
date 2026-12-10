@@ -9,5 +9,22 @@
  * @template T
  */
 export function promiseAll(iterable) {
-  throw new Error('Not implemented');
+  return new Promise((resolve, reject) => {
+    let total = 0;
+    let counted = 0;
+    let result = [];
+    for (const item of iterable) {
+      const index = total++;
+      Promise.resolve(item).then((value) => {
+        result[index] = value;
+        counted++;
+        if (total === counted) {
+          resolve(result);
+        }
+      }, reject);
+    }
+    if (total === 0) {
+      resolve([]);
+    }
+  });
 }
